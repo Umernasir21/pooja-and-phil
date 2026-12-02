@@ -4,11 +4,18 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { PriceEntry } from "@/lib/settings";
 
-export function PricingForm({ initialPrices }: { initialPrices: PriceEntry[] }) {
+export function PricingForm({
+  initialPrices,
+  initialEbookPrice,
+}: {
+  initialPrices: PriceEntry[];
+  initialEbookPrice: string;
+}) {
   const router = useRouter();
   const [prices, setPrices] = useState<PriceEntry[]>(
     initialPrices.length ? initialPrices : [{ format: "Paperback", price: "" }],
   );
+  const [ebookPrice, setEbookPrice] = useState(initialEbookPrice);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [error, setError] = useState("");
 
@@ -32,7 +39,10 @@ export function PricingForm({ initialPrices }: { initialPrices: PriceEntry[] }) 
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prices: prices.filter((p) => p.format.trim() && p.price.trim()) }),
+        body: JSON.stringify({
+          prices: prices.filter((p) => p.format.trim() && p.price.trim()),
+          ebookPrice: ebookPrice.trim(),
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -77,6 +87,28 @@ export function PricingForm({ initialPrices }: { initialPrices: PriceEntry[] }) 
             </button>
           </div>
         ))}
+      </div>
+
+      <div className="flex flex-col gap-1.5 border-t border-slate-200 pt-4">
+        <label className="text-sm font-semibold text-slate-700" htmlFor="ebook-price">
+          eBook (PDF) price in £ — leave blank to hide the eBook checkout
+        </label>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-slate-500">£</span>
+          <input
+            id="ebook-price"
+            type="text"
+            inputMode="decimal"
+            placeholder="4.99"
+            value={ebookPrice}
+            onChange={(e) => setEbookPrice(e.target.value)}
+            className="w-28 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-orange"
+          />
+        </div>
+        <p className="text-xs text-slate-400">
+          Customers pay this via PayPal on /the-book and get an instant PDF download. This is the
+          real charge amount, not a display-only price.
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">

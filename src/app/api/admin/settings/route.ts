@@ -7,7 +7,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  let body: { prices?: unknown };
+  let body: { prices?: unknown; ebookPrice?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -31,6 +31,14 @@ export async function PUT(request: Request) {
     prices.push({ format, price });
   }
 
-  await updateSettings({ prices });
-  return NextResponse.json({ ok: true, prices });
+  const ebookPrice = String(body.ebookPrice ?? "").trim();
+  if (ebookPrice && !/^\d+(\.\d{1,2})?$/.test(ebookPrice)) {
+    return NextResponse.json(
+      { error: "eBook price must be a plain number like 4.99 (leave blank to hide the eBook option)." },
+      { status: 400 },
+    );
+  }
+
+  await updateSettings({ prices, ebookPrice });
+  return NextResponse.json({ ok: true, prices, ebookPrice });
 }

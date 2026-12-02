@@ -44,6 +44,8 @@ Create a folder in your hosting account — for example `~/poojaandphil`
 public/                ← images, video, fonts
 src/                   ← source (Next needs it for server components)
 .data/                 ← create this empty folder; forms write here
+private/ebook/         ← create this; upload the eBook PDF here by hand
+                          (never committed to git — see below)
 server.js
 package.json
 package-lock.json
@@ -51,6 +53,14 @@ next.config.mjs
 tsconfig.json
 postcss.config.mjs
 ```
+
+`private/ebook/pooja-and-phil.pdf` is the actual file customers pay for and
+download. It is intentionally **not** in git (so the repo never distributes
+the paid file for free) — upload it directly via File Manager, once, into
+`private/ebook/` in the application root. It is only ever served through
+`/api/ebook/download`, which requires a signed, time-limited token issued
+right after a completed PayPal payment — never through a direct `public/`
+URL.
 
 Do **not** upload `node_modules` (installed on the server in step 4) or any
 `.env*` file (the one real secret is set as an environment variable in step 5
@@ -97,6 +107,14 @@ Still in **Setup Node.js App**, under **Environment variables** add:
 | --- | --- |
 | `ADMIN_PASSWORD` | a long, unique password for `/admin` — without this set, the dashboard falls back to a dev-only default password, so this is required before going live |
 | `NODE_ENV` | `production` |
+| `EBOOK_TOKEN_SECRET` | a long random string — signs the time-limited eBook download link after payment. Without this set, it falls back to a dev-only default, so set it before taking real payments |
+| `NEXT_PUBLIC_PAYPAL_CLIENT_ID` | your PayPal REST app's Client ID (sandbox for testing, live when ready) |
+| `PAYPAL_CLIENT_SECRET` | the matching Secret for that same PayPal app — never put this in a file, environment variable only |
+| `PAYPAL_API_BASE` | `https://api-m.sandbox.paypal.com` while testing, `https://api-m.paypal.com` once you switch to a live PayPal app |
+
+Leave the eBook price blank in `/admin/pricing` until the PayPal variables
+above are set and you've tested a sandbox purchase — the eBook checkout
+only appears on `/the-book` when a price is set.
 
 Click **Save**, then **Restart**.
 
@@ -155,3 +173,7 @@ higher-traffic site.
 | Newsletter/contact submissions don't show in `/admin` | Check `.data/` exists in the application root and is writable. Check `stderr.log` for a filesystem permission error. |
 | Images slow or broken on first load | Image optimisation runs on first request and caches. If the host blocks `sharp`, set `images: { unoptimized: true }` in `next.config.mjs`, rebuild, re-upload. |
 | Build on the server runs out of memory | Don't build on the server — build locally (step 1) and upload `.next`. |
+| eBook checkout doesn't appear on /the-book | Set a price in `/admin/pricing` under "eBook (PDF) price" — it's hidden whenever that's blank. |
+| PayPal button shows but checkout fails immediately | `NEXT_PUBLIC_PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` aren't set, don't match the same PayPal app, or `PAYPAL_API_BASE` points at sandbox while using live credentials (or vice versa). Check `stderr.log`. |
+| eBook download link says "invalid or expired" | Links expire 30 minutes after payment by design — ask the customer to repurchase, or increase `WINDOW_SECONDS` in `src/lib/ebookToken.ts` and redeploy. |
+| eBook download says "eBook file is missing" | `private/ebook/pooja-and-phil.pdf` hasn't been uploaded to the server (it's deliberately excluded from git — see step 2). |

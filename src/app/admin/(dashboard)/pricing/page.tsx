@@ -12,7 +12,7 @@ export default async function AdminPricingPage() {
         description="Shown on the book page next to the purchase button."
       />
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <PricingForm initialPrices={settings.prices} />
+        <PricingForm initialPrices={settings.prices} initialEbookPrice={settings.ebookPrice} />
       </div>
     </>
   );

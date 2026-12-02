@@ -17,9 +17,13 @@ export type PriceEntry = {
 
 export type SiteSettings = {
   prices: PriceEntry[];
+  /** eBook (PDF) price in GBP, e.g. "4.99" — numeric only, no currency symbol
+   * (passed straight to PayPal as an order amount). Empty hides the eBook
+   * checkout on /the-book. */
+  ebookPrice: string;
 };
 
-const DEFAULT_SETTINGS: SiteSettings = { prices: [] };
+const DEFAULT_SETTINGS: SiteSettings = { prices: [], ebookPrice: "" };
 
 async function ensureDir() {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -29,7 +33,10 @@ export async function getSettings(): Promise<SiteSettings> {
   try {
     const raw = await fs.readFile(path.join(DATA_DIR, FILE), "utf-8");
     const parsed = JSON.parse(raw) as Partial<SiteSettings>;
-    return { prices: Array.isArray(parsed.prices) ? parsed.prices : [] };
+    return {
+      prices: Array.isArray(parsed.prices) ? parsed.prices : [],
+      ebookPrice: typeof parsed.ebookPrice === "string" ? parsed.ebookPrice : "",
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }

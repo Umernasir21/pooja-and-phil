@@ -42,6 +42,11 @@ yarn-error.log*
 # images uploaded from /admin at runtime — not part of the source tree
 public/images/uploads/
 
+# the sellable eBook PDF — never served from public/, uploaded by hand
+# (see DEPLOY.md). Keeping it out of git keeps the repo (and any mirror
+# of it) from distributing the paid file for free.
+private/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

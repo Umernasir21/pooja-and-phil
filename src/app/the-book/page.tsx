@@ -6,6 +6,7 @@ import { EditorialBanner } from "@/components/ui/EditorialBanner";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { ReadingSample } from "@/components/sections/ReadingSample";
+import { EbookCheckout } from "@/components/sections/EbookCheckout";
 import { synopsis, site, banners, characters } from "@/content/site";
 import { getSettings } from "@/lib/settings";
 
@@ -79,7 +80,7 @@ const themeIcons: Record<string, ReactNode> = {
 
 export default async function TheBookPage() {
   const b = banners.theBook;
-  const { prices } = await getSettings();
+  const { prices, ebookPrice } = await getSettings();
   const firstNumericPrice = prices.map((p) => p.price.match(/[\d.]+/)?.[0]).find(Boolean) ?? null;
   const bookJsonLd = buildBookJsonLd(firstNumericPrice ?? null);
 
@@ -149,7 +150,7 @@ export default async function TheBookPage() {
 
             <div className="flex flex-wrap gap-4">
               <Button href={site.amazonUrl} variant="primary" target="_blank" rel="noreferrer noopener">
-                Buy on Amazon
+                Buy Paperback / Hardcover on Amazon
               </Button>
               <Button href="/trailer" variant="secondary">
                 Watch the Trailer
@@ -158,6 +159,12 @@ export default async function TheBookPage() {
                 Reading Guide
               </Button>
             </div>
+
+            {ebookPrice ? (
+              <div className="mt-2 border-t border-ink/10 pt-6">
+                <EbookCheckout price={ebookPrice} />
+              </div>
+            ) : null}
           </div>
         </Container>
       </section>
